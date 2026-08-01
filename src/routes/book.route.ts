@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import { getAllBooks, getBookById, createBook, updateBook, deleteBook } from '../controllers/book.controller';
+
+const router = Router();
+
+// Menyambungkan Route dengan Controller
+router.get('/', getAllBooks);
+router.get('/:id', getBookById);
+router.post('/', createBook);
+router.put('/:id', updateBook); 
+router.delete('/:id', deleteBook);
+
+export default router;

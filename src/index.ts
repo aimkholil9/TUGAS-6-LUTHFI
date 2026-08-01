@@ -1,72 +1,30 @@
-import express, {Request, Response} from 'express';
+import express from 'express';
+import bookRoute from './routes/book.route';
+import { errorHandler } from './middlewares/error.middleware';
 
 const app = express();
-const PORT = 5050;
+const PORT = 5000; // Sesuai dengan port di codingan aslimu
 
-app.use(express.json());
+app.use(express.json()); // Global middleware
 
-interface Book {
-    id:number;
-    title:string;
-    author:string;
-    year:number;
-}
+// ==========================================
+// DAFTAR ROUTES
+// ==========================================
+// Semua rute buku akan diawali dengan /api/books
+app.use('/api/books', bookRoute);
 
-let books: Book[] = [];
-
-app.get('/books', (req: Request, res: Response) => {
-    res.status(200).json({data:books});
+// Fallback untuk route yang tidak terdaftar (404)
+app.use((req, res, next) => {
+    const err = new Error(`Rute ${req.originalUrl} tidak ditemukan`);
+    (err as any).status = 404;
+    next(err);
 });
 
-app.get('/books/:id', (req: Request, res: Response) => {
-    const bookId = parseInt(req.params.id as string);
-    const book = books.find(b => b.id === bookId);
-
-    if (!book) {
-        return res.status (404).json({message:'buku tidak ada'});
-    }
-
-    res.status(200).json({data:book});
-});
-
-app.post('/books', (req:Request, res:Response) =>{
-    const { title, author,year} = req.body as { title:string;author:string;year:number};
-    
-    const bukubaru : Book = {
-        id: books.length > 0 ? books [books.length-1].id + 1 :1,
-        title,
-        author,
-        year
-    };
-
-    books.push(bukubaru);
-    res.status(201).json({message:"buku ditambahkan" , data:bukubaru});
-});
-
-app.put('/books:Id', (req:Request, res:Response) => {
-    const bookId = parseInt (req.params.id as string);
-    const {title,author,year} = req.body as {title:string; author:string; year:number};
-
-    const bookindex = books.findIndex (b => b.id === bookId);
-
-    if (bookindex === -1 ) {
-        return res.status (404).json({message:'buku tidak ada'});
-    }
-    books [bookindex] = {...books[bookindex], title, author, year};
-    res.status(200).json({message:'Buku sudah berhasil di update', data:books[bookindex]});
-});
-
-app.delete('/books/:id', (req:Request,res:Response)=>{
-    const bookId = parseInt(req.params.id as string);
-    const bookindex = books.findIndex(b => b.id === bookId);
-
-    if (bookindex === -1) {
-        return res.status(404).json({message:'Buku Tidak Ada/Ditemukan'});
-    }
-
-    books.splice(bookindex, 1);
-    res.status(200).json({message:'Buku Berhasil Dihapus, Bye - Bye'});
-});
+// ==========================================
+// GLOBAL ERROR HANDLER
+// (HARUS SELALU BERADA DI PALING BAWAH!)
+// ==========================================
+app.use(errorHandler);
 
 app.listen(PORT, () => {
     console.log(`SERVER BERJALAN DI http://localhost:${PORT}`);
